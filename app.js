@@ -1544,13 +1544,13 @@
       if (!f) { showToast('Lütfen bir kitap dosyası seç.'); return; }
       const btn = $('btnSubmitUpload');
       btn.disabled = true;
-      btn.textContent = 'Kitap ayrıştırılıyor...';
+      btn.textContent = 'Kitap ayrıştırılıyor (taranmış PDF ise OCR 1–3 dk sürebilir)...';
       try {
         const fd = new FormData();
         fd.append('file', f);
         fd.append('title', $('inpUpTitle').value.trim());
         fd.append('author', $('inpUpAuthor').value.trim());
-        const created = await api('/api/books/upload', { method: 'POST', body: fd }, 120000);
+        const created = await api('/api/books/upload', { method: 'POST', body: fd }, 600000);
         $('modalAdd').classList.add('hidden');
         $('formUpload').reset();
         $('dzFileName').textContent = 'EPUB, PDF, DOCX veya TXT seç';
