@@ -319,7 +319,7 @@
       btnBack.classList.add('hidden');
       $('topTitle').textContent = 'Kitaplığım';
       $('topSub').textContent = state.online
-        ? `${state.info?.voice_engine || 'Gemini Algenib'} · PC Bağlı`
+        ? `${state.info?.voice_engine || 'Yazgı Erkek 1'} · PC Bağlı`
         : 'Çevrimdışı Mod · Telefon Hafızası';
     } else if (name === 'book') {
       btnBack.classList.remove('hidden');
@@ -460,7 +460,7 @@
     }
     if (state.view === 'library') {
       $('topSub').textContent = state.online
-        ? `${state.info?.voice_engine || 'Gemini Algenib'} · PC Bağlı`
+        ? `${state.info?.voice_engine || 'Yazgı Erkek 1'} · PC Bağlı`
         : 'Çevrimdışı Mod · Telefon Hafızası';
     }
     renderLibrary();
@@ -1096,7 +1096,7 @@
       } else {
         p.waitingSegIdx = segIdx;
         audioEl.pause();
-        $('synthBannerText').textContent = `${state.info?.voice_engine || 'Gemini Algenib'} paragraf ${segIdx + 1}/${p.segments.length} seslendiriyor...`;
+        $('synthBannerText').textContent = `${state.info?.voice_engine || 'Yazgı Erkek 1'} paragraf ${segIdx + 1}/${p.segments.length} seslendiriyor (~3 sn)...`;
         $('synthBanner').classList.remove('hidden');
       }
     } catch (e) {
@@ -1115,9 +1115,9 @@
     $('fpCover').src = p.coverUrl || './icons/icon-192.png';
     $('fpBookTitle').textContent = p.bookTitle;
     $('fpChapterTitle').textContent = p.chapterTitle;
-    $('fpAuthor').textContent = `${p.author} · ${state.info?.voice_engine || 'Gemini Algenib'}`;
+    $('fpAuthor').textContent = `${p.author} · ${state.info?.voice_engine || 'Yazgı Erkek 1'}`;
     $('fpModeBadge').textContent =
-      p.mode === 'offline' ? 'Çevrimdışı · Telefon Hafızası' : p.mode === 'segment' ? 'Canlı Paragraf Akışı' : `${state.info?.voice_engine || 'Gemini Algenib'} · HD`;
+      p.mode === 'offline' ? 'Çevrimdışı · Telefon Hafızası' : p.mode === 'segment' ? 'Canlı Paragraf Akışı' : `${state.info?.voice_engine || 'Yazgı Erkek 1'} · Yerel HD`;
 
     const curSeg = p.segments[p.segIdx];
     $('fpLiveSnippet').textContent = curSeg ? `“${curSeg.text}”` : '';
@@ -1403,7 +1403,7 @@
     $('engineStats').innerHTML = `
       <div class="stat-box">
         <div class="stat-label">Seçili Ses</div>
-        <div class="stat-val">${escHtml(st.voice_label || 'Gemini Algenib')}</div>
+        <div class="stat-val">${escHtml(st.voice_label || 'Yazgı Erkek 1')}</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">Kuyruk</div>
@@ -1415,7 +1415,7 @@
       </div>
       <div class="stat-box">
         <div class="stat-label">Son Kullanılan</div>
-        <div class="stat-val">${escHtml(st.last_engine_used || 'Gemini Algenib')}</div>
+        <div class="stat-val">${escHtml(st.last_engine_used || 'Yazgı Erkek 1')}</div>
       </div>
       ${job ? `
         <div class="stat-box wide">
@@ -1442,11 +1442,12 @@
       sel.innerHTML = voices.map((v) =>
         `<option value="${escHtml(v.id)}">${escHtml(v.name)}</option>`
       ).join('');
-      sel.value = cfg.voice_profile || 'gemini_algenib';
+      sel.value = voices.some((v) => v.id === cfg.voice_profile) ? cfg.voice_profile : 'yazgi_male01';
       const curV = voices.find((v) => v.id === sel.value);
       $('setVoiceDesc').textContent = curV ? curV.desc : '';
-      $('setAutoFallback').checked = cfg.auto_fallback_edge !== '0';
-      $('setEdgeRate').value = cfg.edge_rate || '-2%';
+      const yTemp = cfg.yazgi_temp || '0.75';
+      $('setYazgiTemp').value = yTemp;
+      $('setYazgiTempVal').textContent = yTemp;
       $('setMaster').checked = cfg.master !== '0';
       $('setTgNotify').checked = cfg.telegram_auto_notify === '1';
     } catch {}
@@ -1745,12 +1746,14 @@
       const curV = voiceCatalog.find((v) => v.id === e.target.value);
       $('setVoiceDesc').textContent = curV ? curV.desc : '';
     });
+    $('setYazgiTemp').addEventListener('input', (e) => {
+      $('setYazgiTempVal').textContent = e.target.value;
+    });
     $('btnSaveSettings').onclick = async () => {
       if (!state.online) { showToast('Ses ayarları için PC bağlı olmalı.'); return; }
       const payload = {
         voice_profile: $('setVoice').value,
-        auto_fallback_edge: $('setAutoFallback').checked ? '1' : '0',
-        edge_rate: $('setEdgeRate').value,
+        yazgi_temp: $('setYazgiTemp').value,
         master: $('setMaster').checked ? '1' : '0',
         telegram_auto_notify: $('setTgNotify').checked ? '1' : '0',
       };
@@ -1761,7 +1764,7 @@
           body: JSON.stringify(payload),
         }, 10000);
         await loadServerInfo();
-        showToast('Ses ayarları kaydedildi ✓');
+        showToast('Ses ayarları kaydedildi ✓ (Mevcut bölümü ↻ Yenile ile güncelleyebilirsin)');
       } catch (e) {
         showToast(e.message);
       }

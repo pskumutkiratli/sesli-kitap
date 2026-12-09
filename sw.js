@@ -1,4 +1,4 @@
-const CACHE_NAME = 'umut-sesli-kitap-v3';
+const CACHE_NAME = 'umut-sesli-kitap-v4';
 const APP_SHELL = [
   './',
   './index.html',

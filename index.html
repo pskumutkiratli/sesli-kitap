@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
-  <title>Sesli Kitap — Gemini Algenib</title>
+  <title>Sesli Kitap — Yazgı TTS</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -23,7 +23,7 @@
         </button>
         <div class="brand-wrap">
           <h1 id="topTitle" class="top-title">Kitaplığım</h1>
-          <span id="topSub" class="top-sub">Gemini Algenib · Stüdyo Ses</span>
+          <span id="topSub" class="top-sub">Yazgı TTS · %100 Ücretsiz Yerel</span>
         </div>
       </div>
       <div class="topbar-right">
@@ -44,7 +44,7 @@
     </div>
     <div id="synthBanner" class="synth-banner hidden">
       <div class="pulse-dot"></div>
-      <span id="synthBannerText">Gemini Algenib seslendiriyor...</span>
+      <span id="synthBannerText">Yazgı TTS seslendiriyor...</span>
     </div>
 
     <!-- Ana Görünümler -->
@@ -144,25 +144,14 @@
         <div class="card">
           <h3>Seslendirici & Kalite Ayarları</h3>
           <div class="form-group">
-            <label for="setVoice">Okuyucu Sesi</label>
+            <label for="setVoice">Okuyucu Sesi (%100 Ücretsiz & Kotasız)</label>
             <select id="setVoice" class="input"></select>
             <small id="setVoiceDesc" class="muted-text" style="display:block;margin-top:5px;"></small>
           </div>
-          <div class="form-group toggle-row">
-            <div>
-              <strong>Kota Dolunca Otomatik Edge-TTS Yedek</strong>
-              <div class="muted-text">Gemini günlük kotası dolarsa kitap üretimi kesilmeden temiz Edge-TTS ile devam eder</div>
-            </div>
-            <input id="setAutoFallback" type="checkbox" class="toggle" checked />
-          </div>
           <div class="form-group">
-            <label for="setEdgeRate">Edge-TTS Okuma Hızı</label>
-            <select id="setEdgeRate" class="input">
-              <option value="-8%">Sakin (-8%)</option>
-              <option value="-2%">Doğal Kitap Temposu (-2%)</option>
-              <option value="+4%">Akıcı (+4%)</option>
-              <option value="+10%">Hızlı (+10%)</option>
-            </select>
+            <label for="setYazgiTemp">Anlatım Doğallığı (Sıcaklık): <strong id="setYazgiTempVal">0.75</strong></label>
+            <input id="setYazgiTemp" type="range" min="0.50" max="0.95" step="0.05" value="0.75" class="range" />
+            <small class="muted-text">0.65–0.80 arası en dengeli kitap okuma tonudur.</small>
           </div>
           <div class="form-group toggle-row">
             <div>
@@ -228,7 +217,7 @@
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
       <div class="fp-head-info">
-        <div id="fpModeBadge" class="fp-mode-badge">Gemini Algenib</div>
+        <div id="fpModeBadge" class="fp-mode-badge">Yazgı TTS</div>
         <div id="fpBookTitle" class="fp-book-title">Kitap Adı</div>
       </div>
       <button id="btnFpToReader" class="pill-btn ghost sm">Metin</button>

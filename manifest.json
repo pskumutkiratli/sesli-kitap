@@ -1,7 +1,7 @@
 {
   "name": "Umut Sesli Kitap",
   "short_name": "Sesli Kitap",
-  "description": "Gemini Algenib & Edge-TTS ile çevrimdışı kişisel sesli kitaplık",
+  "description": "Yazgı TTS (8 doğal Türkçe ses) ile %100 ücretsiz çevrimdışı sesli kitaplık",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
