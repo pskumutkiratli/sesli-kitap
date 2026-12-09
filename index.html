@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e0c0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sesli Kitap" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <title>Sesli Kitap — Gemini Algenib</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Üst Çubuk -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btnBack" class="icon-btn hidden" aria-label="Geri">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="brand-wrap">
+          <h1 id="topTitle" class="top-title">Kitaplığım</h1>
+          <span id="topSub" class="top-sub">Gemini Algenib · Stüdyo Ses</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="btnPhoneQR" class="pill-btn ghost" title="Telefonda Aç">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h7"/></svg>
+          <span class="hide-xs">Telefon</span>
+        </button>
+        <button id="btnAddBook" class="pill-btn primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Kitap Ekle</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Çevrimdışı / Sunucu Durum Bandı -->
+    <div id="offlineBanner" class="status-banner hidden">
+      <span id="offlineBannerText">Çevrimdışı mod — telefona kaydedilmiş bölümler hazır.</span>
+    </div>
+    <div id="synthBanner" class="synth-banner hidden">
+      <div class="pulse-dot"></div>
+      <span id="synthBannerText">Gemini Algenib seslendiriyor...</span>
+    </div>
+
+    <!-- Ana Görünümler -->
+    <main class="main-content">
+      <!-- 1. KİTAPLIK -->
+      <section id="viewLibrary" class="view active">
+        <div id="continueCard" class="continue-card hidden"></div>
+        <div class="section-head">
+          <h2>Kitaplarım</h2>
+          <span id="bookCountBadge" class="muted-text">0 kitap</span>
+        </div>
+        <div id="bookGrid" class="book-grid"></div>
+        <div id="emptyLibrary" class="empty-state hidden">
+          <div class="empty-icon">📚</div>
+          <h3 id="emptyTitle">Henüz kitap eklemedin</h3>
+          <p id="emptyDesc">EPUB, PDF, DOCX, TXT yükle veya doğrudan metin yapıştır. Stüdyo sesle dinle ve telefonuna çevrimdışı kaydet.</p>
+          <button id="btnEmptyAdd" class="pill-btn primary lg">İlk Kitabını Ekle</button>
+        </div>
+      </section>
+
+      <!-- 2. KİTAP DETAYI -->
+      <section id="viewBook" class="view hidden">
+        <div id="bookHero" class="book-hero"></div>
+        <div class="book-actions-bar" id="bookActionsBar"></div>
+        <div class="subtabs">
+          <button class="subtab active" data-booktab="chapters">Bölümler</button>
+          <button class="subtab" data-booktab="bookmarks">Yer İmleri</button>
+        </div>
+        <div id="chapterList" class="chapter-list"></div>
+        <div id="bookmarkList" class="bookmark-list hidden"></div>
+      </section>
+
+      <!-- 3. CANLI OKUYUCU -->
+      <section id="viewReader" class="view hidden">
+        <div class="reader-toolbar">
+          <div class="reader-chap-title" id="readerChapTitle">Bölüm</div>
+          <div class="reader-tools">
+            <button id="btnFontDec" class="mini-chip" title="Yazıyı Küçült">A-</button>
+            <button id="btnFontInc" class="mini-chip" title="Yazıyı Büyüt">A+</button>
+            <button id="btnThemeCycle" class="mini-chip" title="Okuma Teması">Tema</button>
+            <button id="btnReaderBookmark" class="mini-chip" title="Yer İmi Ekle">★</button>
+          </div>
+        </div>
+        <div id="readerHint" class="reader-hint">
+          Herhangi bir paragrafa dokunarak hemen o cümleden dinlemeye başla.
+        </div>
+        <div id="readerParagraphs" class="reader-paragraphs"></div>
+        <button id="btnJumpActive" class="jump-active hidden">Aktif Paragrafa Dön ↓</button>
+      </section>
+
+      <!-- 4. ÜRETİM & ÇEVRİMDIŞI -->
+      <section id="viewQueue" class="view hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3>Seslendirme Motoru</h3>
+            <span id="gpuBadge" class="status-pill">Hazır</span>
+          </div>
+          <div id="engineStats" class="engine-stats"></div>
+          <div class="btn-row">
+            <button id="btnQueueToggle" class="pill-btn secondary">Duraklat</button>
+            <button id="btnQueueClear" class="pill-btn ghost">Kuyruğu Temizle</button>
+            <button id="btnUnloadVram" class="pill-btn ghost">VRAM Boşalt</button>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:20px;">
+          <h2>Telefondaki Çevrimdışı Bölümler</h2>
+          <span id="offlineStorageInfo" class="muted-text">0 MB</span>
+        </div>
+        <div id="offlineList" class="offline-list"></div>
+      </section>
+
+      <!-- 5. AYARLAR -->
+      <section id="viewSettings" class="view hidden">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-head">
+            <h3>Bilgisayar (PC) Bağlantısı</h3>
+            <span id="connStatusPill" class="status-pill">Kontrol ediliyor</span>
+          </div>
+          <div class="form-group">
+            <label for="setServerUrl">PC Tünel Adresi (HTTPS)</label>
+            <input id="setServerUrl" type="url" class="input" placeholder="https://xxxx.trycloudflare.com" />
+          </div>
+          <div class="form-group">
+            <label for="setAuthToken">Güvenlik Anahtarı</label>
+            <input id="setAuthToken" type="password" class="input" placeholder="QR veya Telegram linki ile otomatik dolar" />
+          </div>
+          <div class="btn-row">
+            <button id="btnSaveConn" class="pill-btn primary">Bağlan & Kaydet</button>
+            <button id="btnReconnect" class="pill-btn secondary">Yeniden Dene</button>
+          </div>
+          <small class="muted-text" style="display:block;margin-top:8px;">
+            PC kapalıyken uygulamayı açtığında otomatik çevrimdışı moda geçer ve telefona kaydettiğin tüm kitaplar çalmaya devam eder.
+          </small>
+        </div>
+
+        <div class="card">
+          <h3>Seslendirici & Kalite Ayarları</h3>
+          <div class="form-group">
+            <label for="setVoice">Okuyucu Sesi</label>
+            <select id="setVoice" class="input"></select>
+            <small id="setVoiceDesc" class="muted-text" style="display:block;margin-top:5px;"></small>
+          </div>
+          <div class="form-group toggle-row">
+            <div>
+              <strong>Kota Dolunca Otomatik Edge-TTS Yedek</strong>
+              <div class="muted-text">Gemini günlük kotası dolarsa kitap üretimi kesilmeden temiz Edge-TTS ile devam eder</div>
+            </div>
+            <input id="setAutoFallback" type="checkbox" class="toggle" checked />
+          </div>
+          <div class="form-group">
+            <label for="setEdgeRate">Edge-TTS Okuma Hızı</label>
+            <select id="setEdgeRate" class="input">
+              <option value="-8%">Sakin (-8%)</option>
+              <option value="-2%">Doğal Kitap Temposu (-2%)</option>
+              <option value="+4%">Akıcı (+4%)</option>
+              <option value="+10%">Hızlı (+10%)</option>
+            </select>
+          </div>
+          <div class="form-group toggle-row">
+            <div>
+              <strong>Sesli Kitap Mastering</strong>
+              <div class="muted-text">Sıcak tonlama ve -16 LUFS dengeli ses seviyesi</div>
+            </div>
+            <input id="setMaster" type="checkbox" class="toggle" checked />
+          </div>
+          <div class="form-group toggle-row">
+            <div>
+              <strong>Bölüm Bitince Telegram Bildirimi</strong>
+              <div class="muted-text">Arka planda hazırlanan bölüm bitince haber ver</div>
+            </div>
+            <input id="setTgNotify" type="checkbox" class="toggle" />
+          </div>
+          <button id="btnSaveSettings" class="pill-btn primary full">Ayarları Kaydet</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Yapışkan Mini Oynatıcı -->
+    <div id="miniPlayer" class="mini-player hidden">
+      <div class="mini-progress-track"><div id="miniProgressFill" class="mini-progress-fill"></div></div>
+      <div class="mini-player-inner">
+        <img id="miniCover" class="mini-cover" alt="" />
+        <div id="miniMeta" class="mini-meta">
+          <div id="miniTitle" class="mini-title">Kitap</div>
+          <div id="miniSub" class="mini-sub">Bölüm</div>
+        </div>
+        <button id="btnMiniBack15" class="icon-btn" aria-label="15 saniye geri">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><text x="8.5" y="15.5" font-size="7" fill="currentColor" stroke="none" font-weight="700">15</text></svg>
+        </button>
+        <button id="btnMiniPlay" class="play-circle sm" aria-label="Oynat/Duraklat">▶</button>
+      </div>
+    </div>
+
+    <!-- Alt Navigasyon -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-nav="library">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Kitaplık</span>
+      </button>
+      <button class="nav-item" data-nav="reader">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Okuyucu</span>
+      </button>
+      <button class="nav-item" data-nav="queue">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        <span>Çevrimdışı</span>
+        <span id="navQueueDot" class="nav-badge hidden">0</span>
+      </button>
+      <button class="nav-item" data-nav="settings">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ayarlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Tam Ekran Oynatıcı Çekmecesi -->
+  <div id="fullPlayer" class="full-player hidden">
+    <div class="fp-header">
+      <button id="btnFpClose" class="icon-btn" aria-label="Küçült">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="fp-head-info">
+        <div id="fpModeBadge" class="fp-mode-badge">Gemini Algenib</div>
+        <div id="fpBookTitle" class="fp-book-title">Kitap Adı</div>
+      </div>
+      <button id="btnFpToReader" class="pill-btn ghost sm">Metin</button>
+    </div>
+
+    <div class="fp-body">
+      <div class="fp-cover-wrap">
+        <img id="fpCover" class="fp-cover" alt="" />
+      </div>
+      <div class="fp-titles">
+        <h2 id="fpChapterTitle">Bölüm</h2>
+        <p id="fpAuthor" class="muted-text">Yazar</p>
+      </div>
+      <div id="fpLiveSnippet" class="fp-snippet"></div>
+
+      <div class="fp-seek-wrap">
+        <input id="fpSeek" type="range" min="0" max="100" step="0.1" value="0" class="seek-slider" />
+        <div class="fp-times">
+          <span id="fpTimeCur">00:00</span>
+          <span id="fpSleepBadge" class="sleep-badge hidden"></span>
+          <span id="fpTimeTot">00:00</span>
+        </div>
+      </div>
+
+      <div class="fp-controls">
+        <button id="btnFpPrevChap" class="icon-btn lg" title="Önceki Bölüm">⏮</button>
+        <button id="btnFpBack15" class="skip-btn" title="15 sn Geri">-15s</button>
+        <button id="btnFpPlay" class="play-circle lg" aria-label="Oynat/Duraklat">▶</button>
+        <button id="btnFpFwd15" class="skip-btn" title="15 sn İleri">+15s</button>
+        <button id="btnFpNextChap" class="icon-btn lg" title="Sonraki Bölüm">⏭</button>
+      </div>
+
+      <div class="fp-bottom-tools">
+        <button id="btnFpSpeed" class="tool-chip"><span>Hız</span><strong id="fpSpeedVal">1.0x</strong></button>
+        <button id="btnFpSleep" class="tool-chip"><span>Uyku</span><strong id="fpSleepVal">Kapalı</strong></button>
+        <button id="btnFpBookmark" class="tool-chip"><span>Yer İmi</span><strong>★ Ekle</strong></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kitap Ekle Modal -->
+  <div id="modalAdd" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Yeni Kitap Ekle</h3>
+        <button class="icon-btn modal-close" data-close="modalAdd">✕</button>
+      </div>
+      <div class="subtabs">
+        <button class="subtab active" data-addtab="file">Dosya Yükle</button>
+        <button class="subtab" data-addtab="paste">Metin Yapıştır</button>
+      </div>
+
+      <form id="formUpload" class="modal-form">
+        <label class="dropzone" for="inpBookFile">
+          <input id="inpBookFile" type="file" accept=".epub,.pdf,.docx,.txt,.md" hidden />
+          <div class="dz-icon">📖</div>
+          <div id="dzFileName" class="dz-title">EPUB, PDF, DOCX veya TXT seç</div>
+          <div class="dz-sub">Telefondan veya bilgisayardan doğrudan yükle</div>
+        </label>
+        <div class="form-group">
+          <label for="inpUpTitle">Kitap Adı (opsiyonel — dosyadan otomatik okunur)</label>
+          <input id="inpUpTitle" type="text" class="input" placeholder="Örn: Suç ve Ceza" />
+        </div>
+        <div class="form-group">
+          <label for="inpUpAuthor">Yazar (opsiyonel)</label>
+          <input id="inpUpAuthor" type="text" class="input" placeholder="Örn: Dostoyevski" />
+        </div>
+        <button id="btnSubmitUpload" type="submit" class="pill-btn primary full">Kitaplığa Ekle</button>
+      </form>
+
+      <form id="formPaste" class="modal-form hidden">
+        <div class="form-group">
+          <label for="inpPasteTitle">Başlık</label>
+          <input id="inpPasteTitle" type="text" class="input" required placeholder="Örn: Günlük Okuma / Hikaye" />
+        </div>
+        <div class="form-group">
+          <label for="inpPasteAuthor">Yazar / Kaynak</label>
+          <input id="inpPasteAuthor" type="text" class="input" placeholder="Kişisel Not" />
+        </div>
+        <div class="form-group">
+          <label for="inpPasteText">Metin</label>
+          <textarea id="inpPasteText" rows="7" class="input" required placeholder="Seslendirilmesini istediğin kitap veya makale metnini buraya yapıştır..."></textarea>
+        </div>
+        <button id="btnSubmitPaste" type="submit" class="pill-btn primary full">Metni Kitaplığa Ekle</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Telefonda Aç QR & Telegram Bağlantı Modal -->
+  <div id="modalQR" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Telefonda Uygulama Olarak Kur</h3>
+        <button class="icon-btn modal-close" data-close="modalQR">✕</button>
+      </div>
+      <div id="tunnelStateInfo" class="reader-hint" style="margin-bottom:12px;">
+        HTTPS Bulut bağlantısı hazırlanıyor...
+      </div>
+      <div id="qrBox" class="qr-box"></div>
+      <button id="btnSendTgLink" class="pill-btn primary full" style="margin-bottom:10px;">
+        ✈ 1-Tıkla Bağlantıyı Telegram'a Gönder
+      </button>
+      <div class="lan-url-row">
+        <code id="lanUrlText">https://pskumutkiratli.github.io/sesli-kitap/</code>
+        <button id="btnCopyLan" class="pill-btn secondary sm">Kopyala</button>
+      </div>
+      <ol class="qr-steps">
+        <li>Kamerayla QR kodu okut veya Telegram'a gelen linke dokun.</li>
+        <li><strong>Android Chrome:</strong> Sağ üst ⋮ → <em>Ana ekrana ekle</em>.<br/><strong>iPhone Safari:</strong> Alt Paylaş (↑) → <em>Ana Ekrana Ekle</em>.</li>
+        <li>Bölümlerde <strong>📱 Çevrimdışı Kaydet</strong>'e bas → <strong>PC'yi kapatıp eve gitsen de</strong> ana ekrandaki ikondan internetsiz dinlemeye devam et!</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Ana Ses Oynatıcı -->
+  <audio id="audioEl" preload="auto"></audio>
+
+  <script src="./app.js"></script>
+</body>
+</html>
